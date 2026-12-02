@@ -51,7 +51,7 @@ class InspectionCardReceipts:
         return occurrences(station_book_transaction, fitter, subject, at, self.settings['event_horizon'], self.settings['actions'],
                            self.settings['shared_history'])
 
-    def feedback(self, station_book_transaction, fitter, raw, time, editions, recheck):
+    def feedback(self, station_book_transaction, fitter, raw, time, editions, recheck, attribution=None):
         action = InspectionCardAction.read(raw)
         if self.settings['shared_history'] and fitter not in self.settings['feedback_authorities']:
             raise Problem('feedback_authority_required', 'shared attendance requires staff', 403)
@@ -62,13 +62,18 @@ class InspectionCardReceipts:
         if station_book_previous is not None:
             if json.loads(station_book_previous['extra'])['signature'] != signature:
                 raise Problem('action_conflict', action.action_id, 409)
-            return {'action_id': action.action_id, 'recorded_at': station_book_previous['happened'], 'duplicate': True}
+            extra = json.loads(station_book_previous['extra'])
+            return {'action_id': action.action_id, 'recorded_at': station_book_previous['happened'], 'duplicate': True,
+                    'attribution': extra.get('attribution')}
         answer = recheck(self.retrieve(station_book_transaction, fitter, action.request_id, editions))
         if time < answer['as_of']:
             raise Problem('early_feedback', 'feedback cannot precede the decision')
         controller_target = event_target(answer, action.item_id, action.kind)
         routing = answer['details'].get('routing', {})
+        # 由系统判定这笔处理能否计入原试投；晚到的反馈仍按发卡时的原卡归因。
+        attribution = attribution(action.action_id, action.request_id, action.item_id) if attribution else None
         station_book_transaction.save_action(fitter, action.action_id, action.request_id, controller_target, action.kind, time,
                        {'signature': signature, 'subject': answer['subject'], 'note': action.note,
-                        'variant': routing.get('variant'), 'experiment': routing.get('name')})
-        return {'action_id': action.action_id, 'recorded_at': time, 'duplicate': False}
+                        'variant': routing.get('variant'), 'experiment': routing.get('name'),
+                        'attribution': attribution})
+        return {'action_id': action.action_id, 'recorded_at': time, 'duplicate': False, 'attribution': attribution}

@@ -177,6 +177,18 @@
       }
     ]
   },
+  "experiment": {
+    "name": "ranking-v2",
+    "version": 1,
+    "expected_generation": 0,
+    "effective_at": 1780000000,
+    "percent": 50,
+    "weights": {
+      "terms": 1.0,
+      "title_neighborhood": 5.0
+    },
+    "limit": 4
+  },
   "query": {
     "request_id": "first-look",
     "subject": "sample-reader",

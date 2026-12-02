@@ -9,6 +9,7 @@ from .station_scope.service import StationScopeRestrictions
 from .fault_lookup.service import FaultLookupFinder
 from .alarm_latency.service import AlarmLatencyObservations, freshness, selection_counts
 from .inspection_priority.service import InspectionPriorityDeskDecision
+from .inspection_trial.service import InspectionTrial
 from .inspection_card.contracts import InspectionCardBinding
 from .inspection_card.service import InspectionCardReceipts
 
@@ -26,14 +27,17 @@ class MaintenanceDesk:
         self.features = AlarmLatencyObservations(settings)
         self.decider = InspectionPriorityDeskDecision(settings)
         self.receipts = InspectionCardReceipts(settings)
-        self.experiments = None
+        self.experiments = InspectionTrial(settings)
         self.commands = {'stage': self.catalog.stage, 'publish': self.catalog.publish, 'restore': self.catalog.restore,
                          'lexicon': self.rewrite.update, 'restrictions': self.policies.update,
-                         'observations': self.features.append}
-        self.streams = ['catalog', 'lexicon', 'restrictions', 'observations']
-        if self.experiments is not None:
-            self.streams.append('experiments')
-            self.commands['experiment'] = self.experiments.update
+                         'observations': self.features.append, 'experiment': self.experiments.update,
+                         'withdrawal': self.withdraw_experiment}
+        self.streams = ['catalog', 'lexicon', 'restrictions', 'observations', 'experiments']
+        # 试投不是回执证据来源，但不妨碍 editions 列出版本。
+        self.evidence_streams = ['catalog', 'lexicon', 'restrictions', 'observations']
+
+    def withdraw_experiment(self, station_book_transaction, patrol_form):
+        return self.experiments.withdraw(station_book_transaction, patrol_form)
 
     def manage(self, action, patrol_form):
         inspection_endpoint = self.commands.get(action)
@@ -49,7 +53,8 @@ class MaintenanceDesk:
                     for alarm_name in self.streams}
 
     def _live(self, station_book_transaction, now):
-        live = {alarm_name: station_book_transaction.edition(alarm_name, at=now).marker for alarm_name in self.streams}
+        # 试投只影响排序，不构成回执证据：撤回不得使已发出的卡失效。
+        live = {alarm_name: station_book_transaction.edition(alarm_name, at=now).marker for alarm_name in self.evidence_streams}
         return live | {'settings': fingerprint(self.settings)}
 
     def _request(self, patrol_form, now):
@@ -122,14 +127,31 @@ class MaintenanceDesk:
         when = report['at']
         card_events = self.receipts.history(station_book_transaction, report_demand.actor, report['subject'], when)
         trial = self.experiments
-        control = trial.assignment(station_book_transaction, report, report_demand, when, now) if trial else None
+        # 是否试投、是否已撤回，按发卡时刻判定；历史 as-of 不改变新发卡的排序。
+        control = trial.assignment(station_book_transaction, report, report_demand, now, now)
+        withdrawn = False
+        if control is None:
+            control = trial.control_receipt(station_book_transaction, report, now)
+            withdrawn = control is not None
         picked = self.decider.choose(alarm_entries,recall.matches,values,words,report_demand,report,when,card_events,control)
-        if trial and picked.lines:
-            revisions['experiments'] = live['experiments']
-            trial.log_display(station_book_transaction,control,picked.details['routing'],now)
+        if not withdrawn and control is not None and control.get('weighted'):
+            picked = trial.apply(picked, control)
+        if control is not None:
+            # 撤回后的新卡立即恢复常规排序，但仍登记一张控制卡用于追溯。
+            picked.details['routing'] = {'name': control.get('name'), 'variant': control['variant'],
+                                         'assignment': control['assignment'], 'weighted': control['weighted']}
+        if control is not None and picked.lines:
+            trial.log_display(station_book_transaction, report_demand.actor, report, control, picked, now)
+        picked.details['experiment'] = self.experiment_view(station_book_transaction, report, now, control, withdrawn)
         picked.details['signal_summary'] = selection_counts(values)
         picked.details['signal_freshness'] = freshness(values,self.settings['feature_ttl'])
         return picked
+
+    def experiment_view(self, station_book_transaction, report, at, control, withdrawn):
+        policy = self.experiments.policy(station_book_transaction, at) or {}
+        return {'name': policy.get('name'), 'variant': control['variant'] if control else None,
+                'assignment': control['assignment'] if control else None,
+                'withdrawn': withdrawn, 'active': None if withdrawn else policy.get('name')}
 
     def receipt(self, fitter, request_id):
         with self.ledger.transaction() as station_book_transaction:
@@ -137,8 +159,27 @@ class MaintenanceDesk:
             diagnostic_result = self.receipts.retrieve(station_book_transaction, fitter, key(request_id, 'request_id'), self._live(station_book_transaction, now))
             return self.receipts.recheck(station_book_transaction, diagnostic_result, fitter, now, self.catalog, self.policies)
 
+    def effects(self, fitter, request_id=None):
+        fitter = key(fitter, 'actor')
+        with self.ledger.transaction() as station_book_transaction:
+            now = self.clock()
+            if request_id is not None:
+                row = station_book_transaction.display(fitter, key(request_id, 'request_id'))
+                if row is None:
+                    raise Problem('receipt_missing', 'no trial card for the current reader', 404)
+                return self.effects_for(station_book_transaction, fitter, row)
+            # 成效明细默认只列本读者发出的卡，避免跨读者泄露。
+            return self.experiments.effects(station_book_transaction, now, now - self.settings['event_horizon'],
+                                            fitter)
+
+    def effects_for(self, station_book_transaction, fitter, row):
+        from .inspection_trial.contracts import InspectionTrialDisplay
+
+        return self.experiments.card(station_book_transaction, InspectionTrialDisplay.from_row(row))
+
     def feedback(self, fitter, patrol_form):
         with self.ledger.transaction(writing=True) as station_book_transaction:
             now = self.clock()
             return self.receipts.feedback(station_book_transaction, fitter, patrol_form, now, self._live(station_book_transaction, now),
-                                          lambda diagnostic_result: self.receipts.recheck(station_book_transaction, diagnostic_result, fitter, now, self.catalog, self.policies))
+                                          lambda diagnostic_result: self.receipts.recheck(station_book_transaction, diagnostic_result, fitter, now, self.catalog, self.policies),
+                                          lambda action_id, request_id, item_id: self.experiments.attribution(station_book_transaction, fitter, request_id, item_id, now))

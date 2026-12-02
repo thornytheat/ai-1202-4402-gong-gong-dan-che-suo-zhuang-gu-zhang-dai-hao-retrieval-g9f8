@@ -38,4 +38,4 @@ docker compose exec app python3 -m unittest
 docker compose down
 ```
 
-使用 `POST /api/maintenance` 提交查询，`GET /api/maintenance/receipt?request_id=…` 回读判断，`POST /api/maintenance/feedback` 记反馈。变更接口需要 `SEARCH_OPERATOR_KEY`。通过 `SEARCH_READER_KEYS` 配置可读取授权条目的身份。两项均由环境注入。查询与管理的字段字典见 [接口与运行数据](docs/SPEC.md)。
+使用 `POST /api/maintenance` 提交查询，`GET /api/maintenance/receipt?request_id=…` 回读判断，`GET /api/maintenance/effects?request_id=…` 查看试投成效明细，`POST /api/maintenance/feedback` 记反馈。变更接口需要 `SEARCH_OPERATOR_KEY`。通过 `SEARCH_READER_KEYS` 配置可读取授权条目的身份。两项均由环境注入。查询与管理的字段字典见 [接口与运行数据](docs/SPEC.md)。

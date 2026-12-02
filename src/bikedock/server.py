@@ -43,7 +43,7 @@ class Service(ThreadingHTTPServer):
 
     def routes(self):
         base = ['GET /healthz', 'GET /routes', f'POST {ROOT_ROUTE}', f'GET {ROOT_ROUTE}/receipt?request_id=…',
-                f'POST {ROOT_ROUTE}/feedback', 'GET /api/admin/editions']
+                f'GET {ROOT_ROUTE}/effects?request_id=…', f'POST {ROOT_ROUTE}/feedback', 'GET /api/admin/editions']
         return base + [f'POST /api/admin/{name}' for name in self.desk.commands]
 
 
@@ -103,7 +103,7 @@ class JSONHandler(BaseHTTPRequestHandler):
                 return desk.manage(action,self.payload())
         if path.removeprefix(ROOT_ROUTE) != path:
             resource = path[len(ROOT_ROUTE):]
-            if resource not in ('','/receipt','/feedback'):
+            if resource not in ('','/receipt','/feedback','/effects'):
                 raise Problem('route_missing','unknown resource',404)
             reader = server.principal(self.headers.get('Authorization'))
             if (resource,self.command) == ('','POST'):
@@ -115,6 +115,12 @@ class JSONHandler(BaseHTTPRequestHandler):
                 if len(keys) == 1:
                     return desk.receipt(reader,keys[0])
                 raise Problem('invalid_request_id','receipt requires a request identifier',400)
+            if (resource,self.command) == ('/effects','GET'):
+                # 成效明细逐张卡可回读发卡与反馈；不带编号时按当前读者列出。
+                keys = parse_qs(endpoint.query,max_num_fields=8,keep_blank_values=True).get('request_id',())
+                if len(keys) > 1:
+                    raise Problem('invalid_request_id','effects accepts at most one identifier',400)
+                return desk.effects(reader, keys[0] if keys else None)
         raise Problem('route_missing','consult the routes index',404)
 
     def respond(self):

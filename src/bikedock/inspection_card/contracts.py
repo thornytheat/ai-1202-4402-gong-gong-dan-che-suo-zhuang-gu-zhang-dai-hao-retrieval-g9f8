@@ -10,6 +10,7 @@ class InspectionCardAction:
     kind: str
     item_id: str
     note: str | None
+    subject: str | None = None
 
     @classmethod
     def read(cls, patrol_payload):
@@ -17,8 +18,10 @@ class InspectionCardAction:
         description = key(station_book_row['note'], 'note', 400) if station_book_row.get('note') else None
         kind = key(station_book_row.get('kind'), 'kind')
         item = station_book_row.get('item_id')
+        owner = station_book_row.get('subject')
         return cls(key(station_book_row.get('action_id'), 'action_id'), key(station_book_row.get('request_id'), 'request_id'),
-                   kind, key(item, 'item_id') if item is not None else '', description)
+                   kind, key(item, 'item_id') if item is not None else '', description,
+                   key(owner, 'subject') if owner is not None else None)
 
 
 @dataclass(frozen=True)

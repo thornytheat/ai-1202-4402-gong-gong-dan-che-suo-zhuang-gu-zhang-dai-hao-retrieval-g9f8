@@ -21,3 +21,13 @@
 ## 签发与反馈
 
 `work_items` 是最终列表，`selection` 是给车桩巡检员的业务摘要。`rejected` 给出过滤原因汇总，未授权条目不参与候选统计。`binding` 记录目录、词典、限制和观测版本。上游换版后旧回执返回 `edition_changed`，客户端以新请求编号重新查询。反馈字段为 `request_id, action_id, kind, item_id, note`，同一 `action_id` 可安全重试。
+
+## 试投与成效
+
+`experiment` 用 `name, version, expected_generation, effective_at, percent 或 allocation, weights, limit` 声明新版排序。`allocation` 用 `control` 与 `treatment` 的比例（合计 100）；`percent` 是试投占比的简写。主请求可带 `experiment` 点名所参与的试投，点名其他试投时仅记常规卡。分配按 `subject + request_id` 稳定落桶：同一请求并发重试只会回读同一张回执，推荐次数不会重复计入。
+
+试投生效后，命中 `treatment` 的卡按 `weights` 融合两个通道重新排序，`control` 卡保持常规排序；`details.routing` 与 `details.experiment` 记录归属。`POST /api/admin/withdrawal` 用 `expected_generation, effective_at`（可选 `name`）撤回试投：撤回后新发的卡立即恢复常规排序，但仍登记一张控制卡用于追溯。试投版本不进入回执证据绑定，撤回不会让已发出的卡失效。
+
+`GET /api/maintenance/effects` 不带编号时按当前读者列出近 `event_horizon` 内的发卡；带 `request_id` 时只读一张卡，未发出该卡返回 `receipt_missing`。每张卡给出 `request_id, subject, variant, assignment, issued_at, as_of, items` 以及逐条的 `effect`：`outcome`（`promoted` 表示有处理反馈）、`counted` 是否计入试投、`retained` 是否保留原卡有依据的贡献、`attribution` 归因依据、`feedback` 的 `request_id` 与 `action_id`，可追回发卡和反馈。
+
+归因由系统在反馈时判定并按发卡时的原卡记账：晚到的反馈仍归试投时发出的原卡；若撤回后的常规续查卡也推荐了同一故障条，则这笔处理可能由常规排序促成，`basis` 为 `successor_control`，`counted` 为 `false` 而 `retained` 为 `true`，原卡保留其有依据的贡献但不计入试投。只有真实发生处理时才计入 `counted`。`view` 按卡汇总 `recommended`、`promoted`、`counted` 的试投与常规对照。

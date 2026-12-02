@@ -13,6 +13,7 @@
 | M5 特征兼容 | 按采样和到达双时点读取开锁延时，并提供明确的目录兜底。 | observations | `src/bikedock/alarm_latency/contracts.py` `src/bikedock/alarm_latency/history.py` `src/bikedock/alarm_latency/service.py` | `tests/test_alarm_latency.py` |
 | M6 业务裁决 | 按照目录、匹配证据和实测信号编排带代号与设备型式的巡检条目。 | maintenance | `src/bikedock/inspection_priority/contracts.py` `src/bikedock/inspection_priority/selection.py` `src/bikedock/inspection_priority/service.py` | `tests/test_inspection_priority.py` |
 | M7 签发和回读 | 生成带代号与设备型式的巡检条目的可追溯摘要，根据实时生效版本校验反馈与回读。 | receipt、feedback | `src/bikedock/inspection_card/contracts.py` `src/bikedock/inspection_card/audit.py` `src/bikedock/inspection_card/service.py` | `tests/test_inspection_card.py` |
+| M8 试投与成效 | 隔离试投新版排序，逐张卡核对哪些推荐促成了处理；撤回后恢复常规排序，晚到反馈仍归原卡。 | experiment、withdrawal、effects | `src/bikedock/inspection_trial/contracts.py` `src/bikedock/inspection_trial/service.py` | `tests/test_inspection_trial.py` |
 
 ## 边界与回归验证
 
@@ -28,5 +29,9 @@
 | TRAP-50 | 两个通道原始分数尺度不同 | 原始分值较大的路线盖过其他候选 | 按名次融合并用固定输入对账 | `src/bikedock/fault_lookup/matching.py` | `tests/test_fault_lookup.py::TestRecall::test_reciprocal_rank_resists_raw_score_scale` |
 | TRAP-53 | 无关的长查询和当前请求混跑 | 跨请求状态影响当前分数 | 每个查询用自己的词集合与上下文 | `src/bikedock/fault_lookup/service.py` | `tests/test_fault_lookup.py::TestRecall::test_prior_query_does_not_change_scores_for_current_request` |
 | TRAP-54 | 更新词典、目录或权限后继续使用旧回执 | 新版本仍返回旧候选或旧证据 | 为索引键和回执绑定上游版本 | `src/bikedock/inspection_card/audit.py` | `tests/test_inspection_card.py::TestReceipt::test_stale_receipt_rejected_even_on_repeat` |
+| TRAP-55 | 同一发卡请求并发重试 | 推荐次数按请求次数重复累加 | 以请求编号保存一张发卡，重试只回读 | `src/bikedock/inspection_trial/service.py` | `tests/test_inspection_trial.py::TestTrialEffect::test_concurrent_retry_counts_one_recommendation` |
+| TRAP-56 | 试投撤回后新发卡仍走新版排序 | 撤回未即时恢复常规排序 | 按发卡时刻判定试投是否生效 | `src/bikedock/inspection_trial/service.py` | `tests/test_inspection_trial.py::TestTrialEffect::test_withdrawal_restores_conventional_order_at_once` |
+| TRAP-57 | 晚到反馈在撤回后才到达 | 归到续查卡或直接丢弃 | 由系统按发卡时的原卡归因 | `src/bikedock/inspection_trial/service.py` | `tests/test_inspection_trial.py::TestTrialEffect::test_late_feedback_still_belongs_to_the_original_card` |
+| TRAP-58 | 撤回后续查与旧卡推荐同一故障条 | 把常规推荐促成的处理算给试投 | 判定为 `successor_control`：保留旧卡贡献不计入试投 | `src/bikedock/inspection_trial/service.py` | `tests/test_inspection_trial.py::TestTrialEffect::test_cross_withdrawal_continuation_keeps_old_grounding_not_the_credit` |
 
 版本、金额和数量均以响应中的来源数据复核。单候选倒排分数与解析式对账，放大一路分数后名次融合结果须保持稳定。

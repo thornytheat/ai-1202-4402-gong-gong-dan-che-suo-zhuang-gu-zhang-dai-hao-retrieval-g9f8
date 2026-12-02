@@ -145,6 +145,10 @@
     "draft": "late-feed",
     "effective_at": 1780000600
   },
+  "withdrawal": {
+    "expected_generation": 1,
+    "effective_at": 1780000640
+  },
   "lexicon": {
     "expected_generation": 1,
     "effective_at": 1780000600,
@@ -244,5 +248,42 @@
     "amount": 1,
     "controller_rev": 2.0,
     "limit": 4
-  }
+  },
+  "trial_query": {
+    "request_id": "second-look",
+    "subject": "sample-reader",
+    "text": "咬锁报警 ＢＭ－０４２",
+    "at": 1780000610,
+    "amount": 1,
+    "controller_rev": 2.0,
+    "limit": 4
+  },
+  "continuation": {
+    "request_id": "after-feed-next",
+    "subject": "sample-reader",
+    "text": "那个",
+    "from_request": "second-look",
+    "at": 1780000690,
+    "amount": 1,
+    "controller_rev": 2.0,
+    "limit": 4
+  },
+  "trial_feedback": [
+    {
+      "request_id": "second-look",
+      "action_id": "trial-check-1",
+      "item_id": "maintenance-new",
+      "kind": "acknowledge",
+      "note": "试投卡发出后按推荐处理"
+    }
+  ],
+  "feedback": [
+    {
+      "request_id": "second-look",
+      "action_id": "late-check-1",
+      "item_id": "maintenance-new",
+      "kind": "acknowledge",
+      "note": "晚到反馈，仍归原试投卡；续查卡已常规推荐同一故障条，故不计入试投"
+    }
+  ]
 }

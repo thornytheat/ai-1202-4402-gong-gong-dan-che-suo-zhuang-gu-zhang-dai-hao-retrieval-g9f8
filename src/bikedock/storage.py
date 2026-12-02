@@ -84,6 +84,15 @@ CREATE TABLE IF NOT EXISTS actions (
     PRIMARY KEY(principal, action_id)
 );
 CREATE INDEX IF NOT EXISTS actions_item ON actions(item_id, kind, happened);
+CREATE TABLE IF NOT EXISTS trial_displays (
+    principal TEXT NOT NULL, request_id TEXT NOT NULL,
+    experiment TEXT, variant TEXT NOT NULL, assignment TEXT NOT NULL,
+    subject TEXT NOT NULL, from_request TEXT, issued_at INTEGER NOT NULL, as_of INTEGER NOT NULL,
+    items TEXT NOT NULL,
+    PRIMARY KEY(principal, request_id)
+);
+CREATE INDEX IF NOT EXISTS trial_displays_experiment ON trial_displays(experiment, issued_at);
+CREATE INDEX IF NOT EXISTS trial_displays_subject ON trial_displays(subject, issued_at);
 '''
 
 
@@ -204,3 +213,42 @@ class MaintenanceJournal:
     def save_action(self, fitter_principal, action_id, request_id, item_id, kind, happened, extra):
         saved = (fitter_principal,action_id,request_id,item_id,kind,happened,encoded(extra))
         self.sql.execute('INSERT INTO actions SELECT ?,?,?,?,?,?,?',saved)
+
+    def save_display(self, principal, request_id, experiment, variant, assignment, subject, from_request, issued_at, as_of, items):
+        columns = ('principal','request_id','experiment','variant','assignment','subject','from_request','issued_at','as_of','items')
+        ordered = (principal,request_id,experiment,variant,assignment,subject,from_request,issued_at,as_of,encoded(items))
+        self.sql.execute('INSERT INTO trial_displays('+','.join(columns)+') VALUES (?,?,?,?,?,?,?,?,?,?)',ordered)
+
+    def display(self, principal, request_id):
+        ticket = {'principal':principal,'request':request_id}
+        station_book_rows = self.sql.execute('SELECT * FROM trial_displays WHERE request_id=:request AND principal=:principal',ticket)
+        for alarm in station_book_rows:
+            decoded = dict(alarm)
+            decoded['items'] = json.loads(decoded['items'])
+            return decoded
+        return None
+
+    def continuations(self, principal, request_id):
+        station_book_rows = self.sql.execute(
+            'SELECT * FROM trial_displays WHERE principal=? AND from_request=? ORDER BY issued_at,request_id',
+            (principal, request_id))
+        decoded = []
+        for alarm in station_book_rows:
+            row = dict(alarm)
+            row['items'] = json.loads(row['items'])
+            decoded.append(row)
+        return tuple(decoded)
+
+    def displays(self, at, floor, principal=None):
+        parameters = {'floor':floor,'ceiling':at}
+        clause = 'issued_at > :floor AND issued_at <= :ceiling'
+        if principal is not None:
+            clause += ' AND principal=:principal'
+            parameters['principal'] = principal
+        station_book_rows = self.sql.execute(f'SELECT * FROM trial_displays WHERE {clause} ORDER BY issued_at,request_id', parameters)
+        decoded = []
+        for alarm in station_book_rows:
+            row = dict(alarm)
+            row['items'] = json.loads(row['items'])
+            decoded.append(row)
+        return tuple(decoded)

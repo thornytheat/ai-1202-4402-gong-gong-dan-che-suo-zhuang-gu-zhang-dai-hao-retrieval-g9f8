@@ -38,8 +38,12 @@ def parser():
     feedback.add_argument('input', type=Path)
     feedback.add_argument('--actor', default='reader')
     upload = commands.add_parser('load', help='apply a versioned operational document')
-    upload.add_argument('operation', choices=('stage', 'publish', 'restore', 'lexicon', 'restrictions', 'observations'))
+    upload.add_argument('operation', choices=('stage', 'publish', 'restore', 'lexicon', 'restrictions', 'observations',
+                                              'experiment', 'withdrawal'))
     upload.add_argument('input', type=Path)
+    owed = commands.add_parser('effects', help='list trial cards and the actions each recommendation produced')
+    owed.add_argument('request_id', nargs='?')
+    owed.add_argument('--actor', default='reader')
     return root
 
 
@@ -81,6 +85,8 @@ def command(args):
             return ledger.receipt(args.actor,args.request_id)
         case 'feedback':
             return ledger.feedback(args.actor,document(args.input))
+        case 'effects':
+            return ledger.effects(args.actor,args.request_id)
         case 'load':
             payload = document(args.input)
             return ledger.manage(args.operation,payload)
