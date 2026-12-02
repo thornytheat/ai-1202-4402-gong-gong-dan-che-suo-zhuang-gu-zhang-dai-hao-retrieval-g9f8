@@ -1,0 +1,248 @@
+{
+  "catalog": {
+    "draft": "late-feed",
+    "expected_generation": 1,
+    "changes": [
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "maintenance-new",
+        "title": "锁舌故障防回转检查 BM-042",
+        "detail": "新版巡检卡增加防回转行程容许值。",
+        "source": "登记点5",
+        "district": "南区",
+        "category": "街巷桩",
+        "partner": "compatible-primer",
+        "tags": [
+          "锁舌故障",
+          "泊位单车"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000048,
+        "closes": 2051193840,
+        "capacity": 8,
+        "controller_rev": 2.0,
+        "fallback": 760,
+        "quality": 0.95,
+        "flags": []
+      },
+      {
+        "identifier": "maintenance-training",
+        "operation": "withdraw",
+        "sequence": 2
+      },
+      {
+        "operation": "upsert",
+        "sequence": 0,
+        "identifier": "maintenance-west",
+        "title": "锁舌故障回弹检测 BM-042",
+        "detail": "检查复位后车锁是否能空载回弹。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "街巷桩",
+        "partner": "specialty-layer",
+        "tags": [
+          "锁舌故障",
+          "泊位单车"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 5,
+        "controller_rev": 2.0,
+        "fallback": 760,
+        "quality": 0.76,
+        "flags": [
+          "backward_compatible"
+        ]
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "maintenance-west",
+        "title": "锁舌故障回弹检测 BM-042",
+        "detail": "检查复位后车锁是否能空载回弹。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "街巷桩",
+        "partner": "specialty-layer",
+        "tags": [
+          "锁舌故障",
+          "泊位单车"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 8,
+        "controller_rev": 2.0,
+        "fallback": 760,
+        "quality": 0.76,
+        "flags": [
+          "backward_compatible"
+        ]
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "maintenance-west",
+        "title": "锁舌故障回弹检测 BM-042",
+        "detail": "检查复位后车锁是否能空载回弹。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "街巷桩",
+        "partner": "specialty-layer",
+        "tags": [
+          "锁舌故障",
+          "泊位单车"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 9,
+        "controller_rev": 2.0,
+        "fallback": 760,
+        "quality": 0.76,
+        "flags": [
+          "backward_compatible"
+        ]
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "maintenance-empty",
+        "title": "控制器夜间锁舌故障 BM-042",
+        "detail": "需要分清到站不回锁和插拔重试两种故障。",
+        "source": "登记点2",
+        "district": "中区",
+        "category": "街巷桩",
+        "partner": "compatible-primer",
+        "tags": [
+          "锁舌故障",
+          "泊位单车"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000012,
+        "closes": 1780000000,
+        "capacity": 7,
+        "controller_rev": 2.0,
+        "fallback": 760,
+        "quality": 0.83,
+        "flags": []
+      }
+    ]
+  },
+  "publication": {
+    "draft": "late-feed",
+    "effective_at": 1780000600
+  },
+  "lexicon": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "entries": [
+      {
+        "source": "咬锁报警",
+        "target": "",
+        "priority": 40
+      },
+      {
+        "source": "咬锁报警",
+        "target": "锁舌故障",
+        "priority": 23
+      },
+      {
+        "source": "泊位单车",
+        "target": "锁舌故障",
+        "priority": 12
+      }
+    ]
+  },
+  "policy": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "rules": [
+      {
+        "kind": "suspend",
+        "selector": "identifier",
+        "subject": "maintenance-north",
+        "opens": 1780000600,
+        "closes": 2051193600,
+        "reason": "local_lane_closed"
+      }
+    ]
+  },
+  "observations": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "rows": [
+      {
+        "identifier": "maintenance-new",
+        "field": "unlock_delay",
+        "sampled": 1780000590,
+        "received": 1780000615,
+        "schema": 2,
+        "unit": "ms",
+        "value": 385,
+        "origin": "registered"
+      },
+      {
+        "identifier": "maintenance-central",
+        "field": "unlock_delay",
+        "sampled": 1780000598,
+        "received": 1780000623,
+        "schema": 4,
+        "unit": "s",
+        "value": 0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "maintenance-west",
+        "field": "unlock_delay",
+        "sampled": 1780000900,
+        "received": 1780000925,
+        "schema": 2,
+        "unit": "ms",
+        "value": 0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "maintenance-west",
+        "field": "unlock_delay",
+        "sampled": 1780000612,
+        "received": 1780000608,
+        "schema": 2,
+        "unit": "ms",
+        "value": 20,
+        "origin": "registered"
+      },
+      {
+        "identifier": "maintenance-west",
+        "field": "unmapped_metric",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "ms",
+        "value": 1,
+        "origin": "registered"
+      }
+    ]
+  },
+  "query": {
+    "request_id": "after-feed",
+    "subject": "sample-reader",
+    "text": "咬锁报警 ＢＭ－０４２",
+    "at": 1780000680,
+    "amount": 1,
+    "controller_rev": 2.0,
+    "limit": 4
+  }
+}

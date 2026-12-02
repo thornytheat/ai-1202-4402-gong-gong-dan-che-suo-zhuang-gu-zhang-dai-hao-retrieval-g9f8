@@ -1,0 +1,189 @@
+{
+  "catalog": {
+    "draft": "morning-register",
+    "expected_generation": 0,
+    "changes": [
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "maintenance-north",
+        "title": "锁舌故障报码卡 BM-042",
+        "detail": "BM-042 报码出现在合闸完成后，现场先检查行程定位。",
+        "source": "登记点1",
+        "district": "北区",
+        "category": "车库桩",
+        "partner": "compatible-primer",
+        "tags": [
+          "锁舌故障",
+          "泊位单车"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000000,
+        "closes": 2051193600,
+        "capacity": 5,
+        "controller_rev": 2.0,
+        "fallback": 760,
+        "quality": 0.92,
+        "flags": [
+          "out_of_service"
+        ]
+      },
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "maintenance-central",
+        "title": "控制器夜间锁舌故障 BM-042",
+        "detail": "需要分清到站不回锁和插拔重试两种故障。",
+        "source": "登记点2",
+        "district": "中区",
+        "category": "街巷桩",
+        "partner": "compatible-primer",
+        "tags": [
+          "锁舌故障",
+          "泊位单车"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000012,
+        "closes": 2051193660,
+        "capacity": 7,
+        "controller_rev": 2.0,
+        "fallback": 760,
+        "quality": 0.83,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "maintenance-west",
+        "title": "锁舌故障回弹检测 BM-042",
+        "detail": "检查复位后车锁是否能空载回弹。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "街巷桩",
+        "partner": "specialty-layer",
+        "tags": [
+          "锁舌故障",
+          "泊位单车"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 5,
+        "controller_rev": 2.0,
+        "fallback": 760,
+        "quality": 0.76,
+        "flags": [
+          "backward_compatible"
+        ]
+      },
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "maintenance-training",
+        "title": "报废桩锁舌故障 BM-042",
+        "detail": "旧控制器报废后仅留供柜内培训。",
+        "source": "登记点4",
+        "district": "东区",
+        "category": "培训桩",
+        "partner": "specialty-layer",
+        "tags": [
+          "锁舌故障",
+          "泊位单车"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000036,
+        "closes": 2051193780,
+        "capacity": 2,
+        "controller_rev": 2.0,
+        "fallback": 760,
+        "quality": 0.42,
+        "flags": [
+          "retired_controller"
+        ]
+      }
+    ]
+  },
+  "publication": {
+    "draft": "morning-register",
+    "effective_at": 1780000000
+  },
+  "lexicon": {
+    "expected_generation": 0,
+    "effective_at": 1780000000,
+    "entries": [
+      {
+        "source": "咬锁报警",
+        "target": "锁舌故障",
+        "priority": 20
+      }
+    ]
+  },
+  "policy": {
+    "expected_generation": 0,
+    "effective_at": 1780000000,
+    "rules": []
+  },
+  "observations": {
+    "expected_generation": 0,
+    "effective_at": 1780000000,
+    "rows": [
+      {
+        "identifier": "maintenance-north",
+        "field": "unlock_delay",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "ms",
+        "value": 370.0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "maintenance-central",
+        "field": "unlock_delay",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 1,
+        "unit": "s",
+        "value": 0.52,
+        "origin": "registered"
+      },
+      {
+        "identifier": "maintenance-west",
+        "field": "unlock_delay",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "ms",
+        "value": 440.0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "maintenance-training",
+        "field": "unlock_delay",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "ms",
+        "value": 100.0,
+        "origin": "registered"
+      }
+    ]
+  },
+  "query": {
+    "request_id": "first-look",
+    "subject": "sample-reader",
+    "text": "咬锁报警 ＢＭ－０４２",
+    "at": 1780000400,
+    "amount": 1,
+    "controller_rev": 2.0,
+    "limit": 4
+  }
+}
